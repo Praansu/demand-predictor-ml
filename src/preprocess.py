@@ -59,19 +59,23 @@ def add_rolling_features(
         windows = [3, 6, 12, 24]
 
     df = df.copy()
+    # Shift by 1 first: rolling windows must only see past hours. Without
+    # the shift the current row's target leaks in (current value can be
+    # solved exactly from rolling_mean_3, lag_1 and lag_2).
+    past = df[target_col].shift(1)
     for window in windows:
-        df[f"{target_col}_rolling_mean_{window}"] = (
-            df[target_col].rolling(window=window, min_periods=1).mean()
-        )
-        df[f"{target_col}_rolling_std_{window}"] = (
-            df[target_col].rolling(window=window, min_periods=1).std()
-        )
-        df[f"{target_col}_rolling_min_{window}"] = (
-            df[target_col].rolling(window=window, min_periods=1).min()
-        )
-        df[f"{target_col}_rolling_max_{window}"] = (
-            df[target_col].rolling(window=window, min_periods=1).max()
-        )
+        df[f"{target_col}_rolling_mean_{window}"] = past.rolling(
+            window=window, min_periods=1
+        ).mean()
+        df[f"{target_col}_rolling_std_{window}"] = past.rolling(
+            window=window, min_periods=1
+        ).std()
+        df[f"{target_col}_rolling_min_{window}"] = past.rolling(
+            window=window, min_periods=1
+        ).min()
+        df[f"{target_col}_rolling_max_{window}"] = past.rolling(
+            window=window, min_periods=1
+        ).max()
 
     return df
 

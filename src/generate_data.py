@@ -106,6 +106,9 @@ def main():
         seed=args.seed,
     )
 
+    from pathlib import Path
+
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(args.output, index=False)
     print(f"Generated {len(df)} rows -> {args.output}")
     print(f"Date range: {df['timestamp'].min()} to {df['timestamp'].max()}")

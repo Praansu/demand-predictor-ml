@@ -59,17 +59,27 @@ demand-predictor-ml/
 ## What I Learned
 
 - **Feature engineering matters more than model choice.** Hour-of-day, day-of-week, is-weekend, is-holiday — these 4 features get you 80% of the way there.
-- **Random Forest ≈ XGBoost** for this problem. Linear regression is surprisingly decent (R² ~0.72) because the signal is mostly periodic.
+- **Random Forest ≈ XGBoost** for this problem. Linear regression is surprisingly decent (R² 0.90 in the Dec 2026 rerun) because the signal is mostly periodic.
 - **Special events break everything.** A concert or holiday spikes occupancy 3x — the model has no way to know unless you feed it event data.
-- **MAE is more interpretable than RMSE.** "Off by 12 cars on average" means more to stakeholders than "RMSE 15.3".
+- **MAE is more interpretable than RMSE.** "Off by about 13 cars on average" means more to stakeholders than "RMSE 16.4".
+- **Perfect scores mean leakage, not genius.** The first rerun had linear regression at MAE 0.00 because rolling features included the current hour. Always ask what the features could legally know at prediction time.
 
-## Model Performance (on synthetic 1-year data)
+## Model Performance (synthetic 1-year data, re-run Dec 2026)
+
+Chronological 80/20 split (8,592 samples after lag features, generator
+seed 42). An earlier version of this table came from a run where the
+rolling features accidentally included the current hour's occupancy, so
+the linear model scored a suspicious perfect 0.00 MAE. The rolling
+features now shift by one hour first; these are the honest numbers after
+that fix.
 
 | Model | MAE | RMSE | R² |
 |-------|-----|------|-----|
-| Linear Regression | 14.2 | 18.7 | 0.72 |
-| Random Forest | 9.8 | 13.1 | 0.86 |
-| XGBoost | 9.1 | 12.4 | 0.88 |
+| Linear Regression | 15.80 | 20.32 | 0.90 |
+| Random Forest | 12.94 | 16.52 | 0.94 |
+| XGBoost | 12.90 | 16.38 | 0.94 |
+
+![XGBoost predictions vs actual occupancy on the test split](docs/prediction_vs_actual.png)
 
 *Your mileage will vary with real data — especially if you have event/weather features.*
 
